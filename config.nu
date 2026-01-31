@@ -58,13 +58,14 @@ def grep [
     if $in.type? != null { where type == file | get name } else { $in } # 2つの形式に対応する
     | each {|file|
         {
-            file: $file,
+            name: $file,
             line: (open $file | lines),
         }
     }
     | flatten
-    | if $regex == null { find --columns [line] ...$rest } else { find --columns [line] --regex $regex ...$rest } # 検索
-    | if $all { $in } else { uniq-by file } # 1つのファイルにつき何行列挙するか
+    | if $regex != null { find --columns [line] --regex $regex ...$rest } else { find --columns [line] ...$rest } # 検索
+    | if $all { $in } else { uniq-by name } # 1つのファイルにつき何行列挙するか
+    | metadata set --datasource-ls # 色を付ける
 }
 
 $env.PROMPT_COMMAND = {
