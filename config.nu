@@ -55,7 +55,7 @@ def grep [
     --regex(-r):string, # 正規表現を使う
     --all(-a), # 一致した行をすべて返す
 ]: list<path> -> table<name:path,line:string>,table<name:string,type:string> -> table<name:path,line:string> {
-    if ($in | describe | str contains "table") { where type == file | get name } else { $in } # 2つの形式に対応する
+    if $in.type? != null { where type == file | get name } else { $in } # 2つの形式に対応する
     | each {|file|
         {
             file: $file,
@@ -80,8 +80,7 @@ $env.PROMPT_COMMAND = {
         | str replace '\' "/" -a # windows用
         | str replace $env.home "~"
     let time = date now | format date "%H:%M:%S"
-    let branch = git rev-parse --abbrev-ref @
-        | complete | if $in.exit_code == 0 { $in.stdout | str replace "\n" "" } else { "" } # エラー処理
+    let branch = git rev-parse --abbrev-ref @ | complete | $in.stdout | str replace "\n" "" # エラーを無視する
     $"\n($path)($branch | make ((ansi cyan) + '(') ')') (ansi dark_gray)($time)\n(ansi reset)"
 }
 

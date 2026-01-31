@@ -1,7 +1,7 @@
 export def --wrapped main [
     ...args:string # nvimに渡す引数
 ]: nothing -> string {
-    let is_child_of_nvim = if ($env | get NVIM --optional) == null { false } else { true }
+    let is_child_of_nvim = if $env.NVIM? == null { false } else { true }
     let server = if $is_child_of_nvim { $env.NVIM } else { open ~/nvim_addresses | lines | last 1 | get 0 }
     ^nvim -u NONE --headless --server $server ...$args
 }
@@ -60,8 +60,7 @@ export def edit [path:glob@get-files]: nothing -> nothing {
 # neovimのカレントディレクトリを移動する
 export def "cd nvim" [dir:glob = "."]: nothing -> nothing {
     let wd = (glob $dir).0
-    expr ("nvim_set_current_dir('" + $wd + "')")
-    | null
+    call nvim_set_current_dir $wd
 }
 
 # nuのカレントディレクトリを移動する
