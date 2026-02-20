@@ -52,7 +52,7 @@ def get-files []: nothing -> list<string> {
 
 # ファイルをneovimで開く
 export def edit [path:glob@get-files]: nothing -> nothing {
-    let file = (glob $path).0
+    let file = glob ($path | into string | str replace '\' "/" -a) | if ($in | is-empty) { $path } else { get 0 }
     main --remote $file
     | null
 }

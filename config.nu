@@ -108,7 +108,7 @@ alias cnu = neovim-remote cd nu
 def --wrapped git-ex [
     ...args:string # gitに渡す引数
 ]: list<string> -> string {
-    each {|dir| git -C $dir ...$args | $"(ansi cyan)($dir)(ansi reset)\n($in)" } | str join "\n\n"
+    each {|dir| git -C $dir ...$args | complete | $in.stdout + $in.stderr | $"(ansi cyan)($dir)(ansi reset)\n($in)" } | str join "\n"
 }
 
 # glob を使ってディレクトリ移動
@@ -120,7 +120,7 @@ def --env d [path:glob,--all(-a)]: nothing -> nothing {
 extern nvim [
     --cmd:string,          # Execute <cmd> before any config
     -c:string,             # Execute <cmd> after config and first file
-    -l:string,             # Execute Lua <script> (with optional args)
+    -l:path,               # Execute Lua <script> (with optional args)
     -S:string,             # Source <session> after loading the first file
     -s:path,               # Read Normal mode commands from <scriptin>
     -u:string,             # Use this config file
@@ -141,7 +141,7 @@ extern nvim [
     --embed,               # Use stdin/stdout as a msgpack-rpc channel
     --headless,            # Don't start a user interface
     --listen:string,       # Serve RPC API from this address
-    --remote:string,         # Execute commands remotely on a server
+    --remote:string,       # Execute commands remotely on a server
     --remote-expr:string,  # Evaluate vim script in server and print the resulton stdout.
     --remote-send:string,  # Send keys to server
 
