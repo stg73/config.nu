@@ -69,11 +69,9 @@ def grep [
 }
 
 $env.PROMPT_COMMAND = {
-    export def make [x:string,y:string]: string -> string {
+    def make [x:string,y:string]: string -> string {
         if $in != "" {
-            " " + $x + $in + $y
-        } else {
-            ""
+            $x + $in + $y
         }
     }
 
@@ -81,8 +79,11 @@ $env.PROMPT_COMMAND = {
         | str replace '\' "/" -a # windows用
         | str replace $env.home "~"
     let time = date now | format date "%H:%M:%S"
-    let branch = git rev-parse --abbrev-ref @ | complete | $in.stdout | str replace "\n" "" # エラーを無視する
-    $"\n($path)($branch | make ((ansi cyan) + '(') ')') (ansi dark_gray)($time)\n(ansi reset)"
+    let branch = git rev-parse --abbrev-ref @ | complete | $in.stdout | str trim # エラーを無視する
+    [$path,($branch | make ((ansi cyan) + '(') ')'),$"(ansi dark_gray)($time)(ansi reset)"]
+    | compact
+    | str join " "
+    | "\n" + $in + "\n"
 }
 
 $env.PROMPT_COMMAND_RIGHT = {
