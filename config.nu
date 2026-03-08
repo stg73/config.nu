@@ -65,7 +65,7 @@ def grep [
     | flatten
     | if $regex != null { find --columns [line] --regex $regex ...$rest } else { find --columns [line] ...$rest } # 検索
     | if $all { $in } else { uniq-by name } # 1つのファイルにつき何行列挙するか
-    | metadata set --datasource-ls # 色を付ける
+    | metadata set --path-columns [ls] # 色を付ける
 }
 
 $env.PROMPT_COMMAND = {
