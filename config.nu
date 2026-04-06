@@ -49,6 +49,13 @@ def grep-vimdoc-errors [] {
     ls **/* | grep -r '[^ \t.(`]\|[!-~]+?\|' --all
 }
 
+# カレントディレクトリのリポジトリの prやissueをブラウザで見る
+def view-pr [
+  id:int, # issue や PR のID
+] {
+  start $"(git config remote.origin.url)/pull/($id)"
+}
+
 # grep みたいなもの
 def grep [
     ...rest:string, # 検索する文字列
@@ -104,6 +111,13 @@ alias . = get
 alias n = neovim-remote edit
 alias cnvim = neovim-remote cd nvim
 alias cnu = neovim-remote cd nu
+
+# 文字列をNvimで閲覧する
+def read [extension:string = "eml"]: string -> nothing {
+  let file = mktemp --suffix ("." + $extension) --tmpdir
+  $in | save $file --force
+  neovim-remote edit $file
+}
 
 # 受け取ったディレクトリでgitを実行する
 def --wrapped git-ex [
