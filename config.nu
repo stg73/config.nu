@@ -78,7 +78,7 @@ def grep [
 $env.PROMPT_COMMAND = {
     def make [x:string,y:string]: string -> string {
         if $in != "" {
-            $x + $in + $y
+            $x ++ $in ++ $y
         }
     }
 
@@ -88,10 +88,10 @@ $env.PROMPT_COMMAND = {
     let branch = git rev-parse --abbrev-ref @ | complete | $in.stdout | str trim # エラーを無視する
     let time = date now | format date "%H:%M:%S"
 
-    [$path,($branch | make ((ansi cyan) + '(') ')'),$"(ansi dark_gray)($time)(ansi reset)"]
+    [$path,($branch | make ((ansi cyan) ++ '(') ')'),$"(ansi dark_gray)($time)(ansi reset)"]
     | compact
     | str join " "
-    | "\n" + $in + "\n"
+    | "\n" ++ $in ++ "\n"
 }
 
 $env.PROMPT_COMMAND_RIGHT = {
@@ -115,7 +115,7 @@ alias cnu = neovim-remote cd nu
 
 # 文字列をNvimで閲覧する
 def read [extension:string = "eml"]: string -> nothing {
-  let file = mktemp --suffix ("." + $extension) --tmpdir
+  let file = mktemp --suffix ("." ++ $extension) --tmpdir
   $in | save $file --force
   neovim-remote edit $file
 }
@@ -125,7 +125,7 @@ def --wrapped git-ex [
     ...args:string # gitに渡す引数
 ]: list<string> -> string {
     each {|dir|
-      git -C $dir ...$args | complete | $in.stdout + $in.stderr
+      git -C $dir ...$args | complete | $in.stdout ++ $in.stderr
       | $"(ansi cyan)($dir)(ansi reset)\n($in)"
     }
     | str join "\n"

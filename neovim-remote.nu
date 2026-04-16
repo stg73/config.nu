@@ -18,7 +18,7 @@ export def expr [
 export def "expr lua" [
     expr:string # luaの式
 ]: nothing -> string {
-    expr ("luaeval('" + ($expr | str replace "'" "''" -a) + "')")
+    expr ("luaeval('" ++ ($expr | str replace "'" "''" -a) ++ "')")
 }
 
 # luaを評価する
@@ -26,7 +26,7 @@ export def "expr lua" [
 export def "expr lua=" [
     expr:string # luaの式
 ]: nothing -> string {
-    expr lua ("vim.inspect(" + $expr + ")")
+    expr lua ("vim.inspect(" ++ $expr ++ ")")
 }
 
 # vim.call() のようなもの
