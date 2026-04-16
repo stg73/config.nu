@@ -85,8 +85,9 @@ $env.PROMPT_COMMAND = {
     let path = pwd
         | str replace '\' "/" -a # windows用
         | str replace $env.home "~"
-    let time = date now | format date "%H:%M:%S"
     let branch = git rev-parse --abbrev-ref @ | complete | $in.stdout | str trim # エラーを無視する
+    let time = date now | format date "%H:%M:%S"
+
     [$path,($branch | make ((ansi cyan) + '(') ')'),$"(ansi dark_gray)($time)(ansi reset)"]
     | compact
     | str join " "
@@ -123,7 +124,11 @@ def read [extension:string = "eml"]: string -> nothing {
 def --wrapped git-ex [
     ...args:string # gitに渡す引数
 ]: list<string> -> string {
-    each {|dir| git -C $dir ...$args | complete | $in.stdout + $in.stderr | $"(ansi cyan)($dir)(ansi reset)\n($in)" } | str join "\n"
+    each {|dir|
+      git -C $dir ...$args | complete | $in.stdout + $in.stderr
+      | $"(ansi cyan)($dir)(ansi reset)\n($in)"
+    }
+    | str join "\n"
 }
 
 # glob を使ってディレクトリ移動
