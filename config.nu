@@ -66,7 +66,7 @@ def grep [
     | each {|file|
         {
             name: $file,
-            line: (open $file | lines),
+            line: (try { open $file --raw | lines } catch {[]}),
         }
     }
     | flatten
