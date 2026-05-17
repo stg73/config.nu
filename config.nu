@@ -1,6 +1,7 @@
 $env.config.edit_mode = "vi"
 $env.config.buffer_editor = ["nvr","-cc","split","-c","set bufhidden=delete","--remote-wait"]
 $env.config.history.file_format = "sqlite"
+$env.config.history.path = ($env.XDG_STATE_HOME)/nushell/history.sqlite3
 
 $env.config.cursor_shape = {
     vi_normal: "underscore",
